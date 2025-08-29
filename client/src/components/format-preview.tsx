@@ -48,20 +48,27 @@ export function FormatPreview({
   };
 
   return (
-    <Card className="format-card bg-card border border-border p-4 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center space-x-2">
-          <i className={cn(config.icon, "text-lg", config.color)} />
-          <span className="font-medium text-sm text-foreground">{config.name}</span>
+    <Card className="format-card group bg-gradient-to-br from-card to-card/80 border border-border/50 p-6 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center group-hover:from-primary/30 group-hover:to-accent/30 transition-colors">
+            <i className={cn(config.icon, "text-lg", config.color)} />
+          </div>
+          <div>
+            <span className="font-semibold text-foreground text-base">{config.name}</span>
+            <p className="text-sm text-muted-foreground">
+              {format.width} × {format.height}
+            </p>
+          </div>
         </div>
-        <Badge variant="secondary" className="text-xs">
-          {config.dimensions}
+        <Badge variant="secondary" className="text-xs px-3 py-1 bg-primary/10 text-primary border-primary/20">
+          {config.aspectRatio[0]}:{config.aspectRatio[1]}
         </Badge>
       </div>
 
       <div
         className={cn(
-          "preview-image bg-muted rounded-lg mb-3 flex items-center justify-center overflow-hidden relative",
+          "preview-image bg-gradient-to-br from-muted to-muted/50 rounded-xl mb-4 flex items-center justify-center overflow-hidden relative group-hover:shadow-lg transition-shadow",
           isSquare && "aspect-square",
           isVertical && "aspect-[9/16]",
           !isSquare && !isVertical && "aspect-[1200/628]"
@@ -74,22 +81,22 @@ export function FormatPreview({
               src={preview}
               alt={`${config.name} preview`}
               className={cn(
-                "w-full h-full object-cover rounded-lg transition-opacity duration-300",
+                "w-full h-full object-cover rounded-xl transition-all duration-500 group-hover:scale-105",
                 imageLoaded ? "opacity-100" : "opacity-0"
               )}
               onLoad={() => setImageLoaded(true)}
               onError={() => setImageError(true)}
             />
             {!imageLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/5 to-accent/5">
+                <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
               </div>
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center text-muted-foreground p-4">
-            <Eye className="h-8 w-8 mb-2" />
-            <p className="text-xs text-center">
+          <div className="flex flex-col items-center justify-center text-muted-foreground p-6 bg-gradient-to-br from-primary/5 to-accent/5">
+            <Eye className="h-12 w-12 mb-3 text-primary/50" />
+            <p className="text-sm text-center font-medium">
               {imageError ? "Preview unavailable" : "Processing..."}
             </p>
           </div>

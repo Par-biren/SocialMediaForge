@@ -240,7 +240,7 @@ export default function Home() {
             </div>
 
             {/* Format Grid */}
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="social-grid">
               {processingResult?.formats.map((format) => {
                 // Get platform-specific captions
                 const platformKey = format.platform.replace('-post', '').replace('-story', '') as keyof typeof processingResult.captions;
@@ -260,18 +260,25 @@ export default function Home() {
               }) || (
                 // Placeholder cards when no result
                 Array.from({ length: 6 }).map((_, index) => (
-                  <Card key={index} className="format-card bg-card border border-border p-4 opacity-50">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-5 h-5 bg-muted rounded" />
-                        <div className="w-20 h-4 bg-muted rounded" />
+                  <Card key={index} className="format-card bg-gradient-to-br from-card to-card/80 border border-border/50 p-6 opacity-60 shimmer">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-muted rounded-lg" />
+                        <div className="space-y-2">
+                          <div className="w-20 h-4 bg-muted rounded" />
+                          <div className="w-16 h-3 bg-muted rounded" />
+                        </div>
                       </div>
-                      <div className="w-16 h-5 bg-muted rounded" />
+                      <div className="w-16 h-6 bg-muted rounded-full" />
                     </div>
-                    <div className="aspect-square bg-muted rounded-lg mb-3 flex items-center justify-center">
-                      <FileImage className="h-8 w-8 text-muted-foreground" />
+                    <div className="aspect-square bg-gradient-to-br from-muted to-muted/50 rounded-xl mb-4 flex items-center justify-center">
+                      <FileImage className="h-12 w-12 text-muted-foreground" />
                     </div>
-                    <div className="w-full h-8 bg-muted rounded" />
+                    <div className="space-y-3">
+                      <div className="w-full h-4 bg-muted rounded" />
+                      <div className="w-3/4 h-4 bg-muted rounded" />
+                      <div className="w-full h-10 bg-muted rounded-lg" />
+                    </div>
                   </Card>
                 ))
               )}

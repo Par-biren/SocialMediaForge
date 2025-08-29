@@ -1,9 +1,10 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { CloudUpload, FileImage, AlertCircle } from "lucide-react";
+import { CloudUpload, FileImage, AlertCircle, Sparkles, Wand2, Frame, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
 import { EnhancementOptions } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -65,19 +66,28 @@ export function UploadZone({
   };
 
   return (
-    <div className="sticky top-24">
-      <h2 className="text-lg font-semibold mb-4 text-foreground">Upload Image</h2>
+    <div className="sticky top-28 space-y-6">
+      <div className="space-y-2">
+        <h2 className="text-xl font-bold text-gradient bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          Upload Image
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Transform your image into optimized social media posts
+        </p>
+      </div>
 
       {/* Upload Zone */}
-      <div
-        {...getRootProps()}
-        className={cn(
-          "border-2 border-dashed border-border rounded-lg p-8 text-center bg-card hover:bg-card/80 transition-all duration-300 cursor-pointer",
-          isDragActive && "border-primary bg-primary/10",
-          selectedFile && "border-accent bg-accent/10"
-        )}
-        data-testid="upload-zone"
-      >
+      <Card className="overflow-hidden">
+        <div
+          {...getRootProps()}
+          className={cn(
+            "relative border-2 border-dashed border-border/50 rounded-xl p-8 text-center bg-gradient-to-br from-card to-card/50 hover:from-card/80 hover:to-card/60 transition-all duration-500 cursor-pointer group",
+            "before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-accent/5 before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100",
+            isDragActive && "border-primary/70 bg-gradient-to-br from-primary/10 to-accent/10 scale-[1.02] shadow-2xl shadow-primary/20",
+            selectedFile && "border-accent/70 bg-gradient-to-br from-accent/10 to-primary/10"
+          )}
+          data-testid="upload-zone"
+        >
         <input {...getInputProps()} data-testid="input-file" />
         <div className="mb-4">
           {selectedFile ? (
@@ -121,7 +131,8 @@ export function UploadZone({
             </p>
           </div>
         )}
-      </div>
+        </div>
+      </Card>
 
       {error && (
         <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center space-x-2">
@@ -131,84 +142,105 @@ export function UploadZone({
       )}
 
       {/* Enhancement Options */}
-      <div className="mt-6 space-y-4">
-        <h3 className="text-md font-medium text-foreground">Enhancement Options</h3>
-
-        <div className="space-y-3">
+      <Card className="gradient-border">
+        <div className="p-6 space-y-4">
           <div className="flex items-center space-x-3">
-            <Checkbox
-              id="gradientOverlay"
-              checked={enhancements.gradientOverlay}
-              onCheckedChange={(checked) =>
-                handleEnhancementChange("gradientOverlay", checked as boolean)
-              }
-              data-testid="checkbox-gradient-overlay"
-            />
-            <Label htmlFor="gradientOverlay" className="text-sm text-foreground cursor-pointer">
-              Add gradient overlay
-            </Label>
+            <Sparkles className="h-5 w-5 text-accent" />
+            <h3 className="text-lg font-semibold text-gradient bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              Enhancement Options
+            </h3>
           </div>
 
-          <div className="flex items-center space-x-3">
-            <Checkbox
-              id="dropShadow"
-              checked={enhancements.dropShadow}
-              onCheckedChange={(checked) =>
-                handleEnhancementChange("dropShadow", checked as boolean)
-              }
-              data-testid="checkbox-drop-shadow"
-            />
-            <Label htmlFor="dropShadow" className="text-sm text-foreground cursor-pointer">
-              Drop shadow
-            </Label>
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex items-center space-x-3 p-3 rounded-lg bg-card/50 hover:bg-card/70 transition-colors">
+              <Checkbox
+                id="gradientOverlay"
+                checked={enhancements.gradientOverlay}
+                onCheckedChange={(checked) =>
+                  handleEnhancementChange("gradientOverlay", checked as boolean)
+                }
+                data-testid="checkbox-gradient-overlay"
+              />
+              <div className="flex items-center space-x-2">
+                <Wand2 className="h-4 w-4 text-primary" />
+                <Label htmlFor="gradientOverlay" className="text-sm text-foreground cursor-pointer font-medium">
+                  Gradient overlay
+                </Label>
+              </div>
+            </div>
 
-          <div className="flex items-center space-x-3">
-            <Checkbox
-              id="borderFrame"
-              checked={enhancements.borderFrame}
-              onCheckedChange={(checked) =>
-                handleEnhancementChange("borderFrame", checked as boolean)
-              }
-              data-testid="checkbox-border-frame"
-            />
-            <Label htmlFor="borderFrame" className="text-sm text-foreground cursor-pointer">
-              Border frame
-            </Label>
-          </div>
+            <div className="flex items-center space-x-3 p-3 rounded-lg bg-card/50 hover:bg-card/70 transition-colors">
+              <Checkbox
+                id="dropShadow"
+                checked={enhancements.dropShadow}
+                onCheckedChange={(checked) =>
+                  handleEnhancementChange("dropShadow", checked as boolean)
+                }
+                data-testid="checkbox-drop-shadow"
+              />
+              <div className="flex items-center space-x-2">
+                <Sparkles className="h-4 w-4 text-accent" />
+                <Label htmlFor="dropShadow" className="text-sm text-foreground cursor-pointer font-medium">
+                  Drop shadow
+                </Label>
+              </div>
+            </div>
 
-          <div className="flex items-center space-x-3">
-            <Checkbox
-              id="textSpaceOverlay"
-              checked={enhancements.textSpaceOverlay}
-              onCheckedChange={(checked) =>
-                handleEnhancementChange("textSpaceOverlay", checked as boolean)
-              }
-              data-testid="checkbox-text-space-overlay"
-            />
-            <Label htmlFor="textSpaceOverlay" className="text-sm text-foreground cursor-pointer">
-              Text space overlay
-            </Label>
+            <div className="flex items-center space-x-3 p-3 rounded-lg bg-card/50 hover:bg-card/70 transition-colors">
+              <Checkbox
+                id="borderFrame"
+                checked={enhancements.borderFrame}
+                onCheckedChange={(checked) =>
+                  handleEnhancementChange("borderFrame", checked as boolean)
+                }
+                data-testid="checkbox-border-frame"
+              />
+              <div className="flex items-center space-x-2">
+                <Frame className="h-4 w-4 text-primary" />
+                <Label htmlFor="borderFrame" className="text-sm text-foreground cursor-pointer font-medium">
+                  Border frame
+                </Label>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-3 p-3 rounded-lg bg-card/50 hover:bg-card/70 transition-colors">
+              <Checkbox
+                id="textSpaceOverlay"
+                checked={enhancements.textSpaceOverlay}
+                onCheckedChange={(checked) =>
+                  handleEnhancementChange("textSpaceOverlay", checked as boolean)
+                }
+                data-testid="checkbox-text-space-overlay"
+              />
+              <div className="flex items-center space-x-2">
+                <Type className="h-4 w-4 text-accent" />
+                <Label htmlFor="textSpaceOverlay" className="text-sm text-foreground cursor-pointer font-medium">
+                  Text space overlay
+                </Label>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Generate Button */}
       <Button
         onClick={onGenerate}
         disabled={!selectedFile || isProcessing}
-        className="w-full mt-6 bg-accent text-accent-foreground hover:bg-accent/90"
+        className="w-full mt-6 bg-gradient-to-r from-accent to-primary text-accent-foreground hover:from-accent/90 hover:to-primary/90 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+        size="lg"
         data-testid="button-generate-posts"
       >
         {isProcessing ? (
-          <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
-            <span>Processing...</span>
+          <div className="flex items-center space-x-3">
+            <div className="w-5 h-5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
+            <span className="font-medium">Processing Magic...</span>
           </div>
         ) : (
-          <div className="flex items-center space-x-2">
-            <CloudUpload className="h-4 w-4" />
-            <span>Generate Posts</span>
+          <div className="flex items-center space-x-3">
+            <Sparkles className="h-5 w-5" />
+            <span className="font-medium">Generate Social Posts</span>
+            <Sparkles className="h-5 w-5" />
           </div>
         )}
       </Button>
