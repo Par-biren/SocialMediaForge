@@ -113,12 +113,12 @@ export function FormatPreview({
                 variant="ghost"
                 size="sm"
                 onClick={() => copyToClipboard(captions.caption, "Caption")}
-                className="h-6 w-6 p-0"
+                className="h-5 w-5 sm:h-6 sm:w-6 p-0 flex-shrink-0"
               >
-                <Copy className="h-3 w-3" />
+                <Copy className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </Button>
             </div>
-            <p className="text-xs text-foreground bg-muted p-2 rounded text-left leading-relaxed">
+            <p className="text-xs text-foreground bg-muted p-2 rounded text-left leading-relaxed break-words">
               {captions.caption}
             </p>
           </div>
@@ -130,12 +130,12 @@ export function FormatPreview({
                 variant="ghost"
                 size="sm"
                 onClick={() => copyToClipboard(captions.hashtags, "Hashtags")}
-                className="h-6 w-6 p-0"
+                className="h-5 w-5 sm:h-6 sm:w-6 p-0 flex-shrink-0"
               >
-                <Copy className="h-3 w-3" />
+                <Copy className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </Button>
             </div>
-            <p className="text-xs text-primary bg-muted p-2 rounded text-left leading-relaxed">
+            <p className="text-xs text-primary bg-muted p-2 rounded text-left leading-relaxed break-words">
               {captions.hashtags}
             </p>
           </div>
@@ -150,12 +150,12 @@ export function FormatPreview({
                 variant="ghost"
                 size="sm"
                 onClick={() => copyToClipboard(captions.songSuggestion, "Song suggestion")}
-                className="h-6 w-6 p-0"
+                className="h-5 w-5 sm:h-6 sm:w-6 p-0 flex-shrink-0"
               >
-                <Copy className="h-3 w-3" />
+                <Copy className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               </Button>
             </div>
-            <p className="text-xs text-accent bg-muted p-2 rounded text-left leading-relaxed">
+            <p className="text-xs text-accent bg-muted p-2 rounded text-left leading-relaxed break-words">
               {captions.songSuggestion}
             </p>
           </div>
@@ -165,19 +165,21 @@ export function FormatPreview({
       <Button
         onClick={() => onDownload(format.platform)}
         disabled={isDownloading || !preview}
-        className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
+        className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs sm:text-sm"
         size="sm"
         data-testid={`button-download-${format.platform}`}
       >
         {isDownloading ? (
-          <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 border-2 border-secondary-foreground/30 border-t-secondary-foreground rounded-full animate-spin" />
-            <span>Downloading...</span>
+          <div className="flex items-center space-x-1 sm:space-x-2">
+            <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-secondary-foreground/30 border-t-secondary-foreground rounded-full animate-spin" />
+            <span className="hidden sm:inline">Downloading...</span>
+            <span className="sm:hidden">...</span>
           </div>
         ) : (
-          <div className="flex items-center space-x-2">
-            <Download className="h-4 w-4" />
-            <span>Download JPG</span>
+          <div className="flex items-center space-x-1 sm:space-x-2">
+            <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Download JPG</span>
+            <span className="sm:hidden">Download</span>
           </div>
         )}
       </Button>

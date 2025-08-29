@@ -23,6 +23,7 @@ export default function Home() {
   });
   const [processingResult, setProcessingResult] = useState<ProcessingResult | null>(null);
   const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [downloadingPlatforms, setDownloadingPlatforms] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState(0);
 
   const { toast } = useToast();
@@ -61,9 +62,11 @@ export default function Home() {
     },
   });
 
-  // Download mutation
+  // Download mutation - with proper per-platform loading state
   const downloadMutation = useMutation({
     mutationFn: async ({ postId, platform }: { postId: string; platform: string }) => {
+      setDownloadingPlatforms(prev => new Set(prev).add(platform));
+      
       const response = await fetch(`/api/download/${postId}/${platform}`);
       if (!response.ok) throw new Error('Download failed');
       
@@ -71,19 +74,31 @@ export default function Home() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${platform}_${Date.now()}.png`;
+      a.download = `${platform}_${Date.now()}.jpg`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      
+      return platform;
     },
-    onSuccess: () => {
+    onSuccess: (platform) => {
+      setDownloadingPlatforms(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(platform);
+        return newSet;
+      });
       toast({
         title: "Downloaded",
         description: "Image downloaded successfully.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: any, variables) => {
+      setDownloadingPlatforms(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(variables.platform);
+        return newSet;
+      });
       toast({
         title: "Download Error",
         description: error.message || "Failed to download image",
@@ -255,7 +270,7 @@ export default function Home() {
                     postId={processingResult.id}
                     preview={previews[format.platform]}
                     onDownload={handleDownload}
-                    isDownloading={downloadMutation.isPending}
+                    isDownloading={downloadingPlatforms.has(format.platform)}
                     captions={platformCaptions}
                   />
                 );

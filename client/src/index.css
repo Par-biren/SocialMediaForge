@@ -332,6 +332,24 @@
   .format-card:active {
     transform: translateY(0) scale(0.99);
   }
+  
+  /* Better mobile text wrapping */
+  .format-card p {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  
+  /* Mobile-optimized buttons */
+  .format-card button {
+    touch-action: manipulation;
+    min-height: 44px;
+  }
+  
+  /* Improve mobile tap targets */
+  .format-card .flex.items-center.justify-between {
+    gap: 0.5rem;
+  }
 }
 
 /* Touch device optimizations */
@@ -354,6 +372,23 @@
   
   .format-card {
     border-radius: 0.75rem;
+  }
+  
+  /* Improve mobile text readability */
+  .format-card .text-xs {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+  
+  /* Better mobile button spacing */
+  .format-card .space-y-2 > * + * {
+    margin-top: 0.375rem;
+  }
+  
+  /* Optimize mobile copy buttons */
+  .format-card button[aria-label] {
+    min-width: 1.25rem;
+    min-height: 1.25rem;
   }
 }
 
