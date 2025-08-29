@@ -66,12 +66,12 @@ export function UploadZone({
   };
 
   return (
-    <div className="sticky top-28 space-y-6">
+    <div className="lg:sticky lg:top-28 space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <h2 className="text-xl font-bold text-gradient bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+        <h2 className="text-lg sm:text-xl font-bold text-gradient bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
           Upload Image
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Transform your image into optimized social media posts
         </p>
       </div>
@@ -81,19 +81,19 @@ export function UploadZone({
         <div
           {...getRootProps()}
           className={cn(
-            "relative border-2 border-dashed border-border/50 rounded-xl p-8 text-center bg-gradient-to-br from-card to-card/50 hover:from-card/80 hover:to-card/60 transition-all duration-500 cursor-pointer group",
+            "relative border-2 border-dashed border-border/50 rounded-xl p-4 sm:p-6 lg:p-8 text-center bg-gradient-to-br from-card to-card/50 hover:from-card/80 hover:to-card/60 transition-all duration-500 cursor-pointer group",
             "before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-accent/5 before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100",
-            isDragActive && "border-primary/70 bg-gradient-to-br from-primary/10 to-accent/10 scale-[1.02] shadow-2xl shadow-primary/20",
+            isDragActive && "border-primary/70 bg-gradient-to-br from-primary/10 to-accent/10 scale-[1.01] sm:scale-[1.02] shadow-2xl shadow-primary/20",
             selectedFile && "border-accent/70 bg-gradient-to-br from-accent/10 to-primary/10"
           )}
           data-testid="upload-zone"
         >
         <input {...getInputProps()} data-testid="input-file" />
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           {selectedFile ? (
-            <FileImage className="w-12 h-12 text-accent mx-auto mb-4" />
+            <FileImage className="w-8 h-8 sm:w-12 sm:h-12 text-accent mx-auto mb-2 sm:mb-4" />
           ) : (
-            <CloudUpload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <CloudUpload className="w-8 h-8 sm:w-12 sm:h-12 text-muted-foreground mx-auto mb-2 sm:mb-4" />
           )}
         </div>
 
@@ -151,7 +151,7 @@ export function UploadZone({
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:gap-4">
             <div className="flex items-center space-x-3 p-3 rounded-lg bg-card/50 hover:bg-card/70 transition-colors">
               <Checkbox
                 id="gradientOverlay"
@@ -227,7 +227,7 @@ export function UploadZone({
       <Button
         onClick={onGenerate}
         disabled={!selectedFile || isProcessing}
-        className="w-full mt-6 bg-gradient-to-r from-accent to-primary text-accent-foreground hover:from-accent/90 hover:to-primary/90 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+        className="w-full mt-4 sm:mt-6 bg-gradient-to-r from-accent to-primary text-accent-foreground hover:from-accent/90 hover:to-primary/90 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] sm:hover:scale-[1.02]"
         size="lg"
         data-testid="button-generate-posts"
       >

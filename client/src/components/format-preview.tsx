@@ -48,27 +48,27 @@ export function FormatPreview({
   };
 
   return (
-    <Card className="format-card group bg-gradient-to-br from-card to-card/80 border border-border/50 p-6 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-sm">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center group-hover:from-primary/30 group-hover:to-accent/30 transition-colors">
-            <i className={cn(config.icon, "text-lg", config.color)} />
+    <Card className="format-card group bg-gradient-to-br from-card to-card/80 border border-border/50 p-3 sm:p-4 lg:p-6 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-sm">
+      <div className="flex items-center justify-between mb-3 sm:mb-4">
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center group-hover:from-primary/30 group-hover:to-accent/30 transition-colors">
+            <i className={cn(config.icon, "text-sm sm:text-lg", config.color)} />
           </div>
           <div>
-            <span className="font-semibold text-foreground text-base">{config.name}</span>
-            <p className="text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground text-sm sm:text-base">{config.name}</span>
+            <p className="text-xs sm:text-sm text-muted-foreground">
               {format.width} × {format.height}
             </p>
           </div>
         </div>
-        <Badge variant="secondary" className="text-xs px-3 py-1 bg-primary/10 text-primary border-primary/20">
+        <Badge variant="secondary" className="text-xs px-2 sm:px-3 py-0.5 sm:py-1 bg-primary/10 text-primary border-primary/20">
           {config.aspectRatio[0]}:{config.aspectRatio[1]}
         </Badge>
       </div>
 
       <div
         className={cn(
-          "preview-image bg-gradient-to-br from-muted to-muted/50 rounded-xl mb-4 flex items-center justify-center overflow-hidden relative group-hover:shadow-lg transition-shadow",
+          "preview-image bg-gradient-to-br from-muted to-muted/50 rounded-xl mb-3 sm:mb-4 flex items-center justify-center overflow-hidden relative group-hover:shadow-lg transition-shadow",
           isSquare && "aspect-square",
           isVertical && "aspect-[9/16]",
           !isSquare && !isVertical && "aspect-[1200/628]"
@@ -105,7 +105,7 @@ export function FormatPreview({
 
       {/* Captions Section */}
       {captions && (
-        <div className="space-y-3 mb-4">
+        <div className="space-y-2 sm:space-y-3 mb-3 sm:mb-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">Caption</span>
@@ -118,7 +118,7 @@ export function FormatPreview({
                 <Copy className="h-3 w-3" />
               </Button>
             </div>
-            <p className="text-xs text-foreground bg-muted p-2 rounded text-left">
+            <p className="text-xs text-foreground bg-muted p-2 rounded text-left leading-relaxed">
               {captions.caption}
             </p>
           </div>
@@ -135,7 +135,7 @@ export function FormatPreview({
                 <Copy className="h-3 w-3" />
               </Button>
             </div>
-            <p className="text-xs text-primary bg-muted p-2 rounded text-left">
+            <p className="text-xs text-primary bg-muted p-2 rounded text-left leading-relaxed">
               {captions.hashtags}
             </p>
           </div>
@@ -155,7 +155,7 @@ export function FormatPreview({
                 <Copy className="h-3 w-3" />
               </Button>
             </div>
-            <p className="text-xs text-accent bg-muted p-2 rounded text-left">
+            <p className="text-xs text-accent bg-muted p-2 rounded text-left leading-relaxed">
               {captions.songSuggestion}
             </p>
           </div>

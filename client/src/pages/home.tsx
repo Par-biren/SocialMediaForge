@@ -188,10 +188,10 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <div className="container mx-auto px-6 py-8">
-        <div className="grid lg:grid-cols-4 gap-8">
+      <div className="container mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
+        <div className="grid lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
           {/* Upload Section */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 order-1 lg:order-none">
             <UploadZone
               onFileSelect={setSelectedFile}
               enhancements={enhancements}
@@ -203,11 +203,11 @@ export default function Home() {
           </div>
 
           {/* Preview Grid */}
-          <div className="lg:col-span-3">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-foreground">Social Media Formats</h2>
-              <div className="flex items-center space-x-4">
-                <div className="text-sm text-muted-foreground flex items-center space-x-2">
+          <div className="lg:col-span-3 order-2 lg:order-none">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-4">
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Social Media Formats</h2>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
+                <div className="text-xs sm:text-sm text-muted-foreground flex items-center space-x-2">
                   {isProcessing && (
                     <div className="w-3 h-3 bg-accent rounded-full animate-spin">
                       <Cog className="h-3 w-3" />
@@ -220,7 +220,7 @@ export default function Home() {
                 <Button
                   onClick={handleBatchDownload}
                   disabled={!processingResult || batchDownloadMutation.isPending}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
                   size="sm"
                   data-testid="button-download-all"
                 >
@@ -232,7 +232,8 @@ export default function Home() {
                   ) : (
                     <div className="flex items-center space-x-2">
                       <Download className="h-4 w-4" />
-                      <span>Download All</span>
+                      <span className="hidden sm:inline">Download All</span>
+                      <span className="sm:hidden">Download</span>
                     </div>
                   )}
                 </Button>
@@ -286,19 +287,19 @@ export default function Home() {
 
             {/* Processing Status */}
             {isProcessing && (
-              <Card className="mt-8 bg-card border border-border p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                    <Cog className="text-primary-foreground animate-spin" />
+              <Card className="mt-4 sm:mt-6 lg:mt-8 bg-card border border-border p-4 sm:p-6">
+                <div className="flex items-center space-x-3 sm:space-x-4">
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
+                    <Cog className="text-primary-foreground animate-spin text-sm sm:text-base" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-foreground">Processing with Gemini AI</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="text-sm sm:text-base font-medium text-foreground">Processing with Gemini AI</h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Analyzing your image and optimizing for each platform...
                     </p>
                   </div>
                 </div>
-                <div className="mt-4">
+                <div className="mt-3 sm:mt-4">
                   <Progress value={progress} className="h-2" />
                 </div>
               </Card>
@@ -306,26 +307,26 @@ export default function Home() {
 
             {/* Results Summary */}
             {processingResult && !isProcessing && (
-              <Card className="mt-8 bg-accent/10 border border-accent/20 p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center mt-1">
-                    <CheckCircle className="text-accent-foreground" />
+              <Card className="mt-4 sm:mt-6 lg:mt-8 bg-accent/10 border border-accent/20 p-4 sm:p-6">
+                <div className="flex items-start space-x-3 sm:space-x-4">
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-accent rounded-full flex items-center justify-center mt-1">
+                    <CheckCircle className="text-accent-foreground text-sm sm:text-base" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-medium text-foreground mb-2">Generation Complete!</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <h3 className="text-sm sm:text-base font-medium text-foreground mb-2">Generation Complete!</h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                       Successfully generated 6 optimized social media formats. Each image has been enhanced with
                       professional styling and platform-specific optimizations.
                     </p>
-                    <div className="flex items-center space-x-4 text-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm">
                       <div className="flex items-center space-x-2">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
+                        <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                         <span className="text-muted-foreground">
                           Processing time: <span data-testid="text-processing-time">{processingTime}</span>
                         </span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <FileImage className="h-4 w-4 text-muted-foreground" />
+                        <FileImage className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                         <span className="text-muted-foreground">
                           Total size: <span data-testid="text-total-size">{totalSize}</span>
                         </span>
