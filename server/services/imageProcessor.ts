@@ -85,10 +85,8 @@ export class ImageProcessor {
     const timestamp = Date.now();
     const outputPath = path.join(outputDir, `${platform}_${timestamp}.png`);
 
-    let pipeline = sharp(imagePath);
-
-    // Get image metadata
-    const metadata = await pipeline.metadata();
+    // Get image metadata first
+    const metadata = await sharp(imagePath).metadata();
     const originalWidth = metadata.width || 1;
     const originalHeight = metadata.height || 1;
     const originalRatio = originalWidth / originalHeight;
@@ -109,54 +107,69 @@ export class ImageProcessor {
       top = Math.round((originalHeight - cropHeight) / 2);
     }
 
-    // Apply cropping and resizing
-    pipeline = pipeline
+    // Process the base image first
+    let processedImageBuffer = await sharp(imagePath)
       .extract({ left, top, width: cropWidth, height: cropHeight })
       .resize(dimensions.width, dimensions.height, {
         fit: 'fill',
-        kernel: sharp.kernel.lanczos3
-      });
+        kernel: sharp.kernel.lanczos3,
+        background: { r: 255, g: 255, b: 255, alpha: 1 }
+      })
+      .png()
+      .toBuffer();
 
-    // Apply enhancements
+    // Create a base canvas with white background
+    let finalWidth = dimensions.width;
+    let finalHeight = dimensions.height;
+    let imageTop = 0;
+    let imageLeft = 0;
+
+    // Adjust canvas size for drop shadow
     if (enhancements.dropShadow) {
-      // Create a shadow effect by compositing
+      finalWidth += 20;
+      finalHeight += 20;
+      imageTop = 0;
+      imageLeft = 0;
+    }
+
+    // Adjust canvas size for border frame
+    if (enhancements.borderFrame) {
+      finalWidth += 40; // 20px on each side
+      finalHeight += 40;
+      imageTop += 20;
+      imageLeft += 20;
+    }
+
+    // Create composite layers
+    const compositeLayers: any[] = [];
+
+    // Add drop shadow if enabled
+    if (enhancements.dropShadow) {
       const shadowBuffer = await sharp({
         create: {
-          width: dimensions.width + 20,
-          height: dimensions.height + 20,
+          width: dimensions.width,
+          height: dimensions.height,
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0.3 }
         }
       }).png().toBuffer();
 
-      pipeline = sharp({
-        create: {
-          width: dimensions.width + 20,
-          height: dimensions.height + 20,
-          channels: 4,
-          background: { r: 255, g: 255, b: 255, alpha: 0 }
-        }
-      }).composite([
-        { input: shadowBuffer, top: 10, left: 10 },
-        { input: await pipeline.png().toBuffer(), top: 0, left: 0 }
-      ]);
-    }
-
-    if (enhancements.borderFrame) {
-      // Add a border by extending the canvas
-      const borderSize = 20;
-      pipeline = pipeline.extend({
-        top: borderSize,
-        bottom: borderSize,
-        left: borderSize,
-        right: borderSize,
-        background: { r: 255, g: 255, b: 255, alpha: 1 }
+      compositeLayers.push({
+        input: shadowBuffer,
+        top: imageTop + 10,
+        left: imageLeft + 10
       });
     }
 
-    // Apply gradient overlay if requested
+    // Add the main image
+    compositeLayers.push({
+      input: processedImageBuffer,
+      top: imageTop,
+      left: imageLeft
+    });
+
+    // Add gradient overlay if requested
     if (enhancements.gradientOverlay) {
-      // Create a gradient overlay
       const gradientSvg = `
         <svg width="${dimensions.width}" height="${dimensions.height}">
           <defs>
@@ -169,9 +182,12 @@ export class ImageProcessor {
         </svg>
       `;
 
-      pipeline = pipeline.composite([
-        { input: Buffer.from(gradientSvg), blend: 'multiply' }
-      ]);
+      compositeLayers.push({
+        input: Buffer.from(gradientSvg),
+        top: imageTop,
+        left: imageLeft,
+        blend: 'multiply'
+      });
     }
 
     // Add text space overlay if requested
@@ -183,12 +199,31 @@ export class ImageProcessor {
         </svg>
       `;
 
-      pipeline = pipeline.composite([
-        { input: Buffer.from(textOverlaySvg), blend: 'over' }
-      ]);
+      compositeLayers.push({
+        input: Buffer.from(textOverlaySvg),
+        top: imageTop,
+        left: imageLeft,
+        blend: 'over'
+      });
     }
 
-    await pipeline.png({ quality: 95 }).toFile(outputPath);
+    // Create final image with white background
+    const backgroundColor = enhancements.borderFrame 
+      ? { r: 255, g: 255, b: 255, alpha: 1 } 
+      : { r: 255, g: 255, b: 255, alpha: 1 };
+
+    await sharp({
+      create: {
+        width: finalWidth,
+        height: finalHeight,
+        channels: 4,
+        background: backgroundColor
+      }
+    })
+    .composite(compositeLayers)
+    .png({ quality: 95 })
+    .toFile(outputPath);
+
     return outputPath;
   }
 
