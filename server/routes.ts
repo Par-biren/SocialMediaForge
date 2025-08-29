@@ -130,9 +130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "File not found" });
       }
 
-      const fileName = `${platform}_${Date.now()}.png`;
+      const fileName = `${platform}_${Date.now()}.jpg`;
       res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
-      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Content-Type', 'image/jpeg');
       
       const fileStream = fs.createReadStream(format.filePath);
       fileStream.pipe(res);
@@ -163,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const base64Image = await imageProcessor.getImageAsBase64(format.filePath);
       
       res.json({
-        image: `data:image/png;base64,${base64Image}`,
+        image: `data:image/jpeg;base64,${base64Image}`,
         format: format
       });
 
@@ -197,7 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add each format to the zip
       for (const format of post.formats as any[]) {
         if (fs.existsSync(format.filePath)) {
-          const fileName = `${format.platform}_${format.width}x${format.height}.png`;
+          const fileName = `${format.platform}_${format.width}x${format.height}.jpg`;
           archive.file(format.filePath, { name: fileName });
         }
       }

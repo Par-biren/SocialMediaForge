@@ -26,7 +26,7 @@ export async function analyzeImageForSocialMedia(imagePath: string): Promise<str
     ];
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-pro",
+      model: "gemini-2.0-flash-preview",
       contents: contents,
     });
 

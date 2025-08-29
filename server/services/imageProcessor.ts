@@ -107,15 +107,16 @@ export class ImageProcessor {
       top = Math.round((originalHeight - cropHeight) / 2);
     }
 
-    // Process the base image first
+    // Process the base image first - flatten to remove transparency and ensure solid background
     let processedImageBuffer = await sharp(imagePath)
+      .flatten({ background: { r: 255, g: 255, b: 255 } }) // Remove transparency with white background
       .extract({ left, top, width: cropWidth, height: cropHeight })
       .resize(dimensions.width, dimensions.height, {
         fit: 'fill',
         kernel: sharp.kernel.lanczos3,
-        background: { r: 255, g: 255, b: 255, alpha: 1 }
+        background: { r: 255, g: 255, b: 255 }
       })
-      .png()
+      .jpeg({ quality: 95 }) // Use JPEG for solid backgrounds
       .toBuffer();
 
     // Create a base canvas with white background
@@ -212,19 +213,21 @@ export class ImageProcessor {
       ? { r: 255, g: 255, b: 255, alpha: 1 } 
       : { r: 255, g: 255, b: 255, alpha: 1 };
 
+    // Create final composite with solid white background
     await sharp({
       create: {
         width: finalWidth,
         height: finalHeight,
-        channels: 4,
-        background: backgroundColor
+        channels: 3, // RGB only, no alpha
+        background: { r: 255, g: 255, b: 255 }
       }
     })
     .composite(compositeLayers)
-    .png({ quality: 95 })
-    .toFile(outputPath);
+    .flatten({ background: { r: 255, g: 255, b: 255 } }) // Ensure no transparency
+    .jpeg({ quality: 95 }) // Save as JPEG for solid backgrounds  
+    .toFile(outputPath.replace('.png', '.jpg')); // Change extension to jpg
 
-    return outputPath;
+    return outputPath.replace('.png', '.jpg');
   }
 
   async getImageAsBase64(filePath: string): Promise<string> {

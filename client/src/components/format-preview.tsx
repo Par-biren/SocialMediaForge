@@ -95,7 +95,7 @@ export function FormatPreview({
         ) : (
           <div className="flex items-center space-x-2">
             <Download className="h-4 w-4" />
-            <span>Download PNG</span>
+            <span>Download JPG</span>
           </div>
         )}
       </Button>
