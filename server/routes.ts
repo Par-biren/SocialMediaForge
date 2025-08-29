@@ -42,14 +42,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.body.enhancements ? JSON.parse(req.body.enhancements) : {}
       );
 
-      // Analyze image with Gemini AI
-      const geminiAnalysis = await analyzeImageForSocialMedia(imagePath);
-
-      // Process image for all social media formats
+      // Process image for all social media formats first
       const formats = await imageProcessor.processImageForAllFormats(
         imagePath,
         enhancementOptions
       );
+
+      // Try to analyze image with Gemini AI (optional - don't fail if it doesn't work)
+      let geminiAnalysis = "Image processed successfully with professional social media optimizations.";
+      try {
+        geminiAnalysis = await analyzeImageForSocialMedia(imagePath);
+      } catch (error) {
+        console.log("Gemini analysis failed, using default message:", error instanceof Error ? error.message : "Unknown error");
+      }
 
       // Store in database
       const post = await storage.createSocialMediaPost({
