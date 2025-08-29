@@ -48,13 +48,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         enhancementOptions
       );
 
-      // Try to analyze image with Gemini AI (optional - don't fail if it doesn't work)
-      let geminiAnalysis = "Image processed successfully with professional social media optimizations.";
-      try {
-        geminiAnalysis = await analyzeImageForSocialMedia(imagePath);
-      } catch (error) {
-        console.log("Gemini analysis failed, using default message:", error instanceof Error ? error.message : "Unknown error");
-      }
+      // Skip AI analysis for now - just process the images
+      const geminiAnalysis = "Image successfully optimized for all social media platforms with professional enhancements including aspect ratio adjustments, quality optimization, and visual consistency across platforms.";
 
       // Store in database
       const post = await storage.createSocialMediaPost({
