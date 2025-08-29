@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
-import { analyzeImageForSocialMedia, generateEnhancementSuggestions } from "./services/gemini";
+import { analyzeImageForSocialMedia, generateEnhancementSuggestions, generateSocialMediaCaptions } from "./services/gemini";
 import { imageProcessor } from "./services/imageProcessor";
 import { enhancementOptionsSchema, insertSocialMediaPostSchema } from "@shared/schema";
 import { z } from "zod";
@@ -48,7 +48,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         enhancementOptions
       );
 
-      // Skip AI analysis for now - just process the images
+      // Generate captions, hashtags, and song suggestions
+      let captions = null;
+      try {
+        captions = await generateSocialMediaCaptions(imagePath);
+      } catch (error) {
+        console.log("Caption generation failed, using defaults:", error instanceof Error ? error.message : "Unknown error");
+      }
+
       const geminiAnalysis = "Image successfully optimized for all social media platforms with professional enhancements including aspect ratio adjustments, quality optimization, and visual consistency across platforms.";
 
       // Store in database
@@ -58,12 +65,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         formats: formats,
         enhancements: enhancementOptions,
         geminiAnalysis: geminiAnalysis,
+        captions: captions,
       });
 
       res.json({
         id: post.id,
         analysis: geminiAnalysis,
         formats: formats,
+        captions: captions,
         message: "Image processed successfully"
       });
 

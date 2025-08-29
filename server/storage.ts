@@ -43,6 +43,7 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       geminiAnalysis: insertPost.geminiAnalysis || null,
+      captions: insertPost.captions || null,
     };
     this.socialMediaPosts.set(id, post);
     return post;

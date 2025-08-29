@@ -18,6 +18,13 @@ export interface ProcessingResult {
   id: string;
   analysis: string;
   formats: SocialMediaFormat[];
+  captions: {
+    instagram?: { caption: string; hashtags: string; songSuggestion: string };
+    facebook?: { caption: string; hashtags: string; songSuggestion: string };
+    linkedin?: { caption: string; hashtags: string; songSuggestion: string };
+    twitter?: { caption: string; hashtags: string; songSuggestion: string };
+    whatsapp?: { caption: string; hashtags: string; songSuggestion: string };
+  } | null;
   message: string;
 }
 

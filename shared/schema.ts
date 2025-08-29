@@ -16,6 +16,7 @@ export const socialMediaPosts = pgTable("social_media_posts", {
   formats: jsonb("formats").notNull(), // Store generated format info
   enhancements: jsonb("enhancements").notNull(), // Store applied enhancements
   geminiAnalysis: text("gemini_analysis"), // Store Gemini's image analysis
+  captions: jsonb("captions").default(null), // Store platform-specific captions with hashtags and songs
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -30,6 +31,7 @@ export const insertSocialMediaPostSchema = createInsertSchema(socialMediaPosts).
   formats: true,
   enhancements: true,
   geminiAnalysis: true,
+  captions: true,
 });
 
 export const enhancementOptionsSchema = z.object({

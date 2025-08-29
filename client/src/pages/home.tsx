@@ -241,16 +241,23 @@ export default function Home() {
 
             {/* Format Grid */}
             <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {processingResult?.formats.map((format) => (
-                <FormatPreview
-                  key={format.platform}
-                  format={format}
-                  postId={processingResult.id}
-                  preview={previews[format.platform]}
-                  onDownload={handleDownload}
-                  isDownloading={downloadMutation.isPending}
-                />
-              )) || (
+              {processingResult?.formats.map((format) => {
+                // Get platform-specific captions
+                const platformKey = format.platform.replace('-post', '').replace('-story', '') as keyof typeof processingResult.captions;
+                const platformCaptions = processingResult.captions?.[platformKey];
+                
+                return (
+                  <FormatPreview
+                    key={format.platform}
+                    format={format}
+                    postId={processingResult.id}
+                    preview={previews[format.platform]}
+                    onDownload={handleDownload}
+                    isDownloading={downloadMutation.isPending}
+                    captions={platformCaptions}
+                  />
+                );
+              }) || (
                 // Placeholder cards when no result
                 Array.from({ length: 6 }).map((_, index) => (
                   <Card key={index} className="format-card bg-card border border-border p-4 opacity-50">
