@@ -12,6 +12,7 @@ export interface EnhancementOptions {
   dropShadow: boolean;
   borderFrame: boolean;
   textSpaceOverlay: boolean;
+  fitMode: "auto" | "contain" | "cover";
 }
 
 export interface ProcessingResult {

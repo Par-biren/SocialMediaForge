@@ -39,6 +39,7 @@ export const enhancementOptionsSchema = z.object({
   dropShadow: z.boolean().default(false),
   borderFrame: z.boolean().default(false),
   textSpaceOverlay: z.boolean().default(false),
+  fitMode: z.enum(["auto", "contain", "cover"]).default("auto"),
 });
 
 export const socialMediaFormatSchema = z.object({

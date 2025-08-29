@@ -1,10 +1,11 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { CloudUpload, FileImage, AlertCircle, Sparkles, Wand2, Frame, Type } from "lucide-react";
+import { CloudUpload, FileImage, AlertCircle, Sparkles, Wand2, Frame, Type, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EnhancementOptions } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,7 @@ export function UploadZone({
     maxFiles: 1,
   });
 
-  const handleEnhancementChange = (key: keyof EnhancementOptions, value: boolean) => {
+  const handleEnhancementChange = (key: keyof EnhancementOptions, value: boolean | string) => {
     onEnhancementsChange({
       ...enhancements,
       [key]: value,
@@ -219,6 +220,34 @@ export function UploadZone({
                 </Label>
               </div>
             </div>
+          </div>
+          
+          {/* Fit Mode Selection */}
+          <div className="space-y-3 pt-4 border-t border-border/50">
+            <div className="flex items-center space-x-3">
+              <Maximize2 className="h-4 w-4 text-primary" />
+              <Label className="text-sm font-medium text-foreground">Image Fitting</Label>
+            </div>
+            <Select 
+              value={enhancements.fitMode} 
+              onValueChange={(value: "auto" | "contain" | "cover") => 
+                handleEnhancementChange("fitMode", value)
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select fit mode" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Smart Auto (Recommended)</SelectItem>
+                <SelectItem value="contain">Show Full Image</SelectItem>
+                <SelectItem value="cover">Fill Frame</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {enhancements.fitMode === "auto" && "Automatically chooses the best fitting method"}
+              {enhancements.fitMode === "contain" && "Shows entire image with smart background"}
+              {enhancements.fitMode === "cover" && "Fills frame completely, may crop edges"}
+            </p>
           </div>
         </div>
       </Card>

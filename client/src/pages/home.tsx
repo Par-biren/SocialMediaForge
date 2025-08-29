@@ -19,6 +19,7 @@ export default function Home() {
     dropShadow: true,
     borderFrame: false,
     textSpaceOverlay: true,
+    fitMode: "auto" as const,
   });
   const [processingResult, setProcessingResult] = useState<ProcessingResult | null>(null);
   const [previews, setPreviews] = useState<Record<string, string>>({});

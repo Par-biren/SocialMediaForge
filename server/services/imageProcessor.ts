@@ -71,6 +71,123 @@ export class ImageProcessor {
     return results;
   }
 
+  private determineFitStrategy(platform: PlatformKey, originalRatio: number, targetRatio: number, userFitMode: string = 'auto'): 'contain' | 'cover' | 'smart' {
+    // If user specified a mode, use it (except auto)
+    if (userFitMode === 'contain') return 'contain';
+    if (userFitMode === 'cover') return 'cover';
+    
+    // Auto mode logic
+    // For stories (vertical formats), use contain to avoid cutting faces/content
+    if (platform.includes('story')) {
+      return 'contain';
+    }
+    
+    // For posts where the aspect ratio difference is significant, use contain
+    const ratioDifference = Math.abs(originalRatio - targetRatio) / targetRatio;
+    if (ratioDifference > 0.3) {
+      return 'contain';
+    }
+    
+    // For similar aspect ratios, use smart cropping
+    return 'smart';
+  }
+
+  private async processWithContain(imagePath: string, dimensions: { width: number; height: number }): Promise<Buffer> {
+    // Create a smart background color by analyzing the image edges
+    const edgeColor = await this.getSmartBackgroundColor(imagePath);
+    
+    return await sharp(imagePath)
+      .flatten({ background: edgeColor })
+      .resize(dimensions.width, dimensions.height, {
+        fit: 'contain',
+        background: edgeColor,
+        kernel: sharp.kernel.lanczos3
+      })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+  }
+
+  private async processWithCover(imagePath: string, dimensions: { width: number; height: number }): Promise<Buffer> {
+    return await sharp(imagePath)
+      .flatten({ background: { r: 255, g: 255, b: 255 } })
+      .resize(dimensions.width, dimensions.height, {
+        fit: 'cover',
+        position: 'center',
+        kernel: sharp.kernel.lanczos3
+      })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+  }
+
+  private async processWithSmartCrop(imagePath: string, dimensions: { width: number; height: number }): Promise<Buffer> {
+    // Get image metadata
+    const metadata = await sharp(imagePath).metadata();
+    const originalWidth = metadata.width || 1;
+    const originalHeight = metadata.height || 1;
+    const originalRatio = originalWidth / originalHeight;
+    const targetRatio = dimensions.width / dimensions.height;
+
+    // Calculate smart crop area focusing on center with slight upward bias
+    let cropWidth, cropHeight, left = 0, top = 0;
+
+    if (originalRatio > targetRatio) {
+      // Original is wider - crop width
+      cropHeight = originalHeight;
+      cropWidth = Math.round(originalHeight * targetRatio);
+      left = Math.round((originalWidth - cropWidth) / 2);
+    } else {
+      // Original is taller - crop height with slight upward bias for faces
+      cropWidth = originalWidth;
+      cropHeight = Math.round(originalWidth / targetRatio);
+      top = Math.round((originalHeight - cropHeight) / 3); // 1/3 from top instead of center
+    }
+
+    return await sharp(imagePath)
+      .flatten({ background: { r: 255, g: 255, b: 255 } })
+      .extract({ left, top, width: cropWidth, height: cropHeight })
+      .resize(dimensions.width, dimensions.height, {
+        fit: 'fill',
+        kernel: sharp.kernel.lanczos3
+      })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+  }
+
+  private async getSmartBackgroundColor(imagePath: string): Promise<{ r: number; g: number; b: number }> {
+    try {
+      // Extract edge pixels to determine a good background color
+      const { width, height } = await sharp(imagePath).metadata();
+      if (!width || !height) return { r: 255, g: 255, b: 255 };
+
+      // Sample pixels from the edges
+      const edgePixels = await sharp(imagePath)
+        .resize(Math.min(width, 100), Math.min(height, 100))
+        .raw()
+        .toBuffer();
+
+      // Calculate average color from edge samples
+      let r = 0, g = 0, b = 0, count = 0;
+      
+      for (let i = 0; i < edgePixels.length; i += 3) {
+        r += edgePixels[i];
+        g += edgePixels[i + 1];
+        b += edgePixels[i + 2];
+        count++;
+      }
+
+      if (count === 0) return { r: 255, g: 255, b: 255 };
+
+      return {
+        r: Math.round(r / count),
+        g: Math.round(g / count),
+        b: Math.round(b / count)
+      };
+    } catch (error) {
+      // Fallback to white background
+      return { r: 255, g: 255, b: 255 };
+    }
+  }
+
   private async processImageForFormat(
     imagePath: string,
     platform: PlatformKey,
@@ -83,7 +200,7 @@ export class ImageProcessor {
     }
 
     const timestamp = Date.now();
-    const outputPath = path.join(outputDir, `${platform}_${timestamp}.png`);
+    const outputPath = path.join(outputDir, `${platform}_${timestamp}.jpg`);
 
     // Get image metadata first
     const metadata = await sharp(imagePath).metadata();
@@ -92,34 +209,23 @@ export class ImageProcessor {
     const originalRatio = originalWidth / originalHeight;
     const targetRatio = dimensions.width / dimensions.height;
 
-    // Calculate crop dimensions to maintain aspect ratio
-    let cropWidth, cropHeight, left = 0, top = 0;
-
-    if (originalRatio > targetRatio) {
-      // Original is wider - crop width
-      cropHeight = originalHeight;
-      cropWidth = Math.round(originalHeight * targetRatio);
-      left = Math.round((originalWidth - cropWidth) / 2);
+    // Determine the best fitting strategy
+    const fitStrategy = this.determineFitStrategy(platform, originalRatio, targetRatio, enhancements.fitMode);
+    
+    let processedImageBuffer: Buffer;
+    
+    if (fitStrategy === 'contain') {
+      // Use 'contain' to show full image with smart background
+      processedImageBuffer = await this.processWithContain(imagePath, dimensions);
+    } else if (fitStrategy === 'cover') {
+      // Use 'cover' for platforms where full coverage is more important
+      processedImageBuffer = await this.processWithCover(imagePath, dimensions);
     } else {
-      // Original is taller - crop height
-      cropWidth = originalWidth;
-      cropHeight = Math.round(originalWidth / targetRatio);
-      top = Math.round((originalHeight - cropHeight) / 2);
+      // Use smart crop for platforms where aspect ratio is critical
+      processedImageBuffer = await this.processWithSmartCrop(imagePath, dimensions);
     }
 
-    // Process the base image first - flatten to remove transparency and ensure solid background
-    let processedImageBuffer = await sharp(imagePath)
-      .flatten({ background: { r: 255, g: 255, b: 255 } }) // Remove transparency with white background
-      .extract({ left, top, width: cropWidth, height: cropHeight })
-      .resize(dimensions.width, dimensions.height, {
-        fit: 'fill',
-        kernel: sharp.kernel.lanczos3,
-        background: { r: 255, g: 255, b: 255 }
-      })
-      .jpeg({ quality: 95 }) // Use JPEG for solid backgrounds
-      .toBuffer();
-
-    // Create a base canvas with white background
+    // Create a base canvas with appropriate background
     let finalWidth = dimensions.width;
     let finalHeight = dimensions.height;
     let imageTop = 0;
@@ -208,12 +314,7 @@ export class ImageProcessor {
       });
     }
 
-    // Create final image with white background
-    const backgroundColor = enhancements.borderFrame 
-      ? { r: 255, g: 255, b: 255, alpha: 1 } 
-      : { r: 255, g: 255, b: 255, alpha: 1 };
-
-    // Create final composite with solid white background
+    // Create final image with appropriate background
     await sharp({
       create: {
         width: finalWidth,
@@ -223,11 +324,11 @@ export class ImageProcessor {
       }
     })
     .composite(compositeLayers)
-    .flatten({ background: { r: 255, g: 255, b: 255 } }) // Ensure no transparency
-    .jpeg({ quality: 95 }) // Save as JPEG for solid backgrounds  
-    .toFile(outputPath.replace('.png', '.jpg')); // Change extension to jpg
+    .flatten({ background: { r: 255, g: 255, b: 255 } })
+    .jpeg({ quality: 95 })
+    .toFile(outputPath);
 
-    return outputPath.replace('.png', '.jpg');
+    return outputPath;
   }
 
   async getImageAsBase64(filePath: string): Promise<string> {
